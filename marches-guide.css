@@ -1,0 +1,90 @@
+/* the dashboard guide, the crane delivery, urgency mode and the "why" blueprint */
+body.with-guide main { margin-inline-start: 510px; }
+.g-guide { position: fixed; z-index: 3; left: 232px; bottom: 6px; width: 300px; pointer-events: none; animation: g-in .8s ease both; }
+[dir=rtl] .g-guide { left: 8px; }
+.g-figure { position: relative; width: 300px; aspect-ratio: 1067 / 1447; margin-top: 10px; filter: drop-shadow(0 16px 14px #0007); transform-origin: 50% 100%; animation: g-breathe 4.5s ease-in-out infinite; }
+.g-figure img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g-arm { transform-origin: 66.7% 35.9%; transition: rotate .7s cubic-bezier(.3,1.4,.5,1); }
+.g-figure[data-pose=rest] .g-arm { animation: g-idle 5s ease-in-out infinite; }
+.g-figure[data-pose=wave] .g-arm { animation: g-wave .65s ease-in-out 4; }
+.g-figure[data-pose=point] .g-arm { rotate: var(--aim, 0deg); }
+.g-say { position: relative; margin: 0 22px; padding: 12px 15px; border-radius: 18px; background: #fff; color: #14395a; font: 13px/1.45 Arial, sans-serif; box-shadow: 0 12px 30px #0006; }
+.g-say::after { content: ""; position: absolute; left: 90px; bottom: -11px; border: 11px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.g-say.pop { animation: g-pop .35s ease; }
+.g-buttons { position: absolute; left: 40px; bottom: 0; display: flex; gap: 6px; pointer-events: auto; }
+.g-buttons button, .g-recall { border: 1px solid #ffffff55; border-radius: 18px; padding: 7px 12px; background: #06233cee; color: #fff; font: 700 12px Arial, sans-serif; cursor: pointer; }
+.g-recall { position: fixed; z-index: 3; right: 70px; bottom: 18px; }
+/* the crane lowers each card on its cable */
+.g-wait { visibility: hidden; }
+.g-deliver { position: relative; animation: g-deliver 1.05s cubic-bezier(.25,.9,.35,1) both; transform-origin: 50% -120px; }
+.g-deliver::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 3px; height: 100vh; background: linear-gradient(#ff8a1f, #ffd9a6); animation: g-cable 1.6s ease forwards; pointer-events: none; }
+.g-deliver::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -10px; height: 18px; border-radius: 50%; background: radial-gradient(#e8d9c0cc, transparent 70%); opacity: 0; animation: g-dust .8s ease .85s; pointer-events: none; }
+.g-focus { outline: 3px solid #ffed00; outline-offset: 2px; box-shadow: 0 0 30px #ffed0099 !important; }
+body.g-urgent .zone { filter: sepia(.35) saturate(1.5) hue-rotate(-25deg); transition: filter .6s; }
+.g-flash { position: fixed; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 90px #ff5a1f; animation: g-flash 1s ease-in-out infinite; }
+.g-line { display: flex; align-items: stretch; gap: 6px; } .g-line .urgent { flex: 1; min-width: 0; }
+.g-why { flex: none; margin-bottom: 3px; padding: 0 10px; border: 1px solid #7fdcff88; border-radius: 12px; background: #04b4e333; color: #fff; font: 700 11px Arial, sans-serif; cursor: pointer; }
+dialog.g-plan { width: min(680px, 94vw); border: 2px solid #9fe3ff; color: #e8f8ff; background-color: #0b4a86; background-image: linear-gradient(#ffffff1c 1px, transparent 1px), linear-gradient(90deg, #ffffff1c 1px, transparent 1px); background-size: 22px 22px; animation: g-unroll .5s ease; }
+.g-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 18px 0; } .g-sum i { font: 400 30px Georgia, serif; }
+.g-step { padding: 12px 16px; border: 2px dashed #bfeaff; border-radius: 12px; text-align: center; animation: g-pop .4s ease both; animation-delay: calc(var(--i) * .45s + .3s); }
+.g-step small { display: block; color: #bfeaff; } .g-step b { font: 400 20px Georgia, serif; }
+.g-small { font-size: 12px; color: #fff6a8; }
+@keyframes g-in { from { opacity: 0; translate: -120px 0; } }
+@keyframes g-breathe { 50% { scale: 1.008 1.016; rotate: .5deg; } }
+@keyframes g-idle { 40%, 60% { rotate: -5deg; } }
+@keyframes g-wave { 0%, 100% { rotate: -14deg; } 50% { rotate: -44deg; } }
+@keyframes g-pop { from { opacity: 0; transform: scale(.85); } }
+@keyframes g-deliver { 0% { transform: translateY(-75vh) rotate(7deg); } 70% { transform: translateY(8px) rotate(-1.5deg); } 85% { transform: translateY(-4px) rotate(.8deg); } 100% { transform: none; } }
+@keyframes g-cable { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes g-dust { from { opacity: 1; transform: scaleX(.6); } to { opacity: 0; transform: scaleX(1.25); } }
+@keyframes g-flash { 50% { opacity: .15; } }
+@keyframes g-unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .g-guide, .g-figure, .g-arm, .g-flash, dialog.g-plan, .g-step, .g-say { animation: none !important; } }
+@media print { .g-guide, .g-recall, .g-flash, .g-why { display: none !important; } body.with-guide main { margin: 0; } }
+/* room for the contract table beside the guide */
+body.with-guide .board .lower { grid-template-columns: 1.4fr 1fr; }
+body.with-guide .board .lower td, body.with-guide .board .lower th { padding-inline: 5px; }
+body.with-guide .board .lower table { min-width: 0; font-size: 11px; }
+body.with-guide .board .lower .compare { min-width: 96px; }
+body.with-guide .board .lower .compare .bar { grid-template-columns: 40px 1fr 30px; gap: 4px; }
+
+/* bigger guide, moving mouth and chat */
+.g-guide { width: 370px; left: 206px; bottom: 0; } [dir=rtl] .g-guide { left: 0; }
+.g-figure { width: 370px; pointer-events: auto; cursor: pointer; }
+.g-say { margin: 0 46px; font-size: 14px; } .g-say::after { left: 112px; }
+.g-buttons { left: 70px; }
+body.with-guide main { margin-inline-start: 556px; }
+.g-face { position: absolute; inset: 0; pointer-events: none; } .g-face svg { width: 100%; height: 100%; }
+.g-mouth { opacity: 0; transform-origin: 272.5px 124px; transform: scaleY(var(--open, 0)); transition: transform .09s; }
+.g-talking .g-mouth { opacity: 1; }
+.g-chat { position: fixed; z-index: 5; right: 14px; bottom: 14px; display: flex; flex-direction: column; width: 360px; height: min(480px, calc(100vh - 90px)); border: 1px solid #bae2f555; border-radius: 22px; color: #fff; background: linear-gradient(160deg, #0e426af7, #06233ef7); box-shadow: 0 20px 50px #0008; font: 13px/1.45 Arial, sans-serif; animation: g-pop .35s ease; }
+.g-chat header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #ffffff22; } .g-chat header small { display: block; color: #fff6a8; font-size: 11px; }
+.g-chat header button { border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; }
+.g-log { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 12px; }
+.g-msg { max-width: 90%; padding: 9px 12px; border-radius: 16px; } .g-msg p { margin: 0; white-space: pre-line; }
+.g-msg.him { align-self: flex-start; background: #fff; color: #14395a; } .g-msg.me { align-self: flex-end; background: linear-gradient(135deg, #04b4e3, #0a6fa9); }
+.g-msg button { margin-top: 6px; border: 0; border-radius: 12px; padding: 5px 10px; background: #e6f2f9; color: #17598b; font-weight: 700; cursor: pointer; }
+.g-chips { display: flex; flex-wrap: wrap; gap: 5px; max-height: 76px; overflow-y: auto; padding: 0 12px 8px; }
+.g-chips button { border: 1px solid #7fdcff88; border-radius: 14px; padding: 5px 9px; background: none; color: #fff; font-size: 12px; cursor: pointer; }
+.g-chat form { display: flex; gap: 8px; padding: 0 12px 12px; } .g-chat input { flex: 1; } .g-send { border: 0; border-radius: 50%; width: 38px; height: 38px; background: #e94e1b; color: #fff; cursor: pointer; }
+[dir=rtl] .g-chat { right: auto; left: 14px; }
+@media print { .g-chat { display: none !important; } }
+
+/* the other pages: full body, no frame, strolling along the bottom */
+body.with-mini main { padding-bottom: 300px !important; }
+.g-mini { position: fixed; z-index: 4; left: 0; bottom: 4px; width: 170px; pointer-events: none; transition-property: left, bottom; transition-timing-function: linear; }
+.g-small-figure { display: block; width: 170px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 14px 12px #0008); }
+.g-small-figure > span { position: relative; display: block; width: 170px; aspect-ratio: 1067 / 1447; transform-origin: 40% 100%; animation: g-breathe 4.5s ease-in-out infinite; }
+.g-small-figure img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g-left { transform-origin: 36.5% 55.3%; } .g-right { transform-origin: 52.5% 55.3%; }
+.g-walking > span { animation: g-bob .42s ease-in-out infinite; }
+.g-walking .g-left { animation: g-step .84s ease-in-out infinite; }
+.g-walking .g-right { animation: g-step .84s ease-in-out -.42s infinite; }
+.g-walking .g-arm { animation: g-idle .84s ease-in-out infinite; }
+.g-small-figure.g-hello .g-arm { animation: g-wave .65s ease-in-out 3; }
+.g-tip { position: absolute; bottom: calc(100% + 6px); left: -20px; width: 220px; padding: 11px 13px; border-radius: 16px; background: #fff; color: #14395a; font: 13px/1.45 Arial, sans-serif; box-shadow: 0 12px 30px #0006; animation: g-pop .35s ease; pointer-events: auto; }
+.g-tip::after { content: ""; position: absolute; top: 100%; left: 80px; border: 10px solid transparent; border-bottom: 0; border-top-color: #fff; }
+@keyframes g-step { 0%, 100% { rotate: 7deg; } 50% { rotate: -7deg; } }
+@keyframes g-bob { 50% { translate: 0 -5px; rotate: 1.2deg; } }
+@media (prefers-reduced-motion: reduce) { .g-mini { transition: none; } .g-small-figure > span, .g-small-figure img, .g-tip { animation: none !important; } }
+@media print { .g-mini { display: none !important; } body.with-mini main { padding-bottom: 0 !important; } }

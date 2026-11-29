@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dalila - My space</title>
+<link rel="stylesheet" href="accueil.css">
+<style>
+  body { background: linear-gradient(160deg, #0b2f4d, #0a6fa9); }
+  .hero { margin: 4vh auto; width: min(760px, calc(100% - 32px)); }
+  .hero a, .hero li { color: #fff; }
+  .hero a.action { display: inline-block; margin: 0 8px 10px 0; padding: 12px 20px; border-radius: 30px; background: #fff; color: #17598b; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo_afi.png" alt="AFI, Industrial Land Agency">
+  <nav><a href="accueil.html"><button type="button" class="ghost">Log out</button></a></nav>
+</header>
+<main><section class="hero" id="space"></section></main>
+<template id="investisseur">
+  <p class="eyebrow">Investor space</p>
+  <h1>Welcome</h1>
+  <p>What would you like to do?</p>
+  <a class="action" href="http://localhost:8000">💬 Prepare my project with Dalila</a>
+  <a class="action" href="carte.html">🗺️ View the zones map</a>
+  <p class="hint">“Prepare my project” opens the Dalila prototype (in French): its server must be running (python server.py in the prototype folder).</p>
+</template>
+<template id="admin">
+  <p class="eyebrow">Administrator space</p>
+  <h1>Configure the agent</h1>
+  <p>This space is still to be built. The specification plans:</p>
+  <ul><li>choosing the AI and voice engines;</li><li>enabling languages;</li><li>managing accounts and access rights.</li></ul>
+</template>
+<script>
+  const admin = new URLSearchParams(location.search).get('role') === 'admin';
+  const space = document.getElementById('space');
+  space.append(document.getElementById(admin ? 'admin' : 'investisseur').content.cloneNode(true));
+  let name = '';
+  try { name = sessionStorage.getItem('dalila-name') || ''; } catch (e) {}
+  if (!admin && name) space.querySelector('h1').textContent = 'Welcome, ' + name;
+</script>
+</body>
+</html>

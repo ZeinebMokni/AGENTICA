@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dalila - AFI Welcome</title>
+<link rel="stylesheet" href="scene.css?v=5">
+<link rel="stylesheet" href="accueil.css?v=30">
+<link rel="stylesheet" href="magic.css?v=5">
+<link rel="stylesheet" href="puppet.css?v=24">
+</head>
+<body>
+<svg class="leaves" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+
+<header class="top">
+  <img src="logo_afi.png" alt="AFI, Industrial Land Agency">
+  <nav>
+    <div class="langs" role="group" aria-label="Language / Langue / اللغة">
+      <button type="button" data-lang="ar" lang="ar">العربية</button>
+      <button type="button" data-lang="fr" lang="fr">FR</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+    <button type="button" class="ghost" data-open="signup" data-t="create">Create an investor account</button>
+    <button type="button" class="solid" data-open="login" data-t="login">Log in</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow" data-t="agency">Industrial Land Agency</p>
+    <h1 data-t="title">Find the land for your future project</h1>
+    <p data-t="intro">Dalila guides you from choosing a lot to filing your application.</p>
+    <div>
+      <button type="button" class="solid big" data-open="signup" data-t="signupMain">I am an investor: sign up</button>
+      <a class="visit" href="visitor.html" data-t="visitor">Continue without an account</a>
+    </div>
+  </section>
+  <img class="dalila" src="dalila.png" alt="Dalila, AFI assistant">
+</main>
+
+<dialog id="login" aria-labelledby="login-title">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <h2 id="login-title" data-t="login">Log in</h2>
+  <form id="login-form">
+    <label><span data-t="email">Email address</span><input type="email" name="email" required autocomplete="off"></label>
+    <label><span data-t="password">Password</span><input type="password" name="password" required autocomplete="off"></label>
+    <button class="solid" data-t="enter">Enter</button>
+  </form>
+  <p class="warning" data-t="loginWarning">Demonstration: test accounts. Do not use a real password.</p>
+</dialog>
+
+<dialog id="signup" aria-labelledby="signup-title">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <h2 id="signup-title" data-t="signupTitle">Investor sign up</h2>
+  <p class="hint" data-t="signupHint">For investors only. Agent and administrator accounts are created by AFI.</p>
+  <form id="signup-form">
+    <label><span data-t="fullName">Full name</span><input name="name" required maxlength="80" autocomplete="off"></label>
+    <label><span data-t="email">Email address</span><input type="email" name="email" required autocomplete="off"></label>
+    <label><span data-t="passwordNew">Password (at least 8 characters)</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label><span data-t="confirm">Confirm password</span><input type="password" name="confirm" required autocomplete="new-password"></label>
+    <p class="error" role="alert"></p>
+    <button class="solid" data-t="createMine">Create my account</button>
+  </form>
+  <p class="warning" data-t="signupWarning">Demonstration: test accounts. Do not use a real password.</p>
+</dialog>
+
+<button type="button" class="gear" aria-expanded="false">⚙️</button>
+
+<script src="lang.js?v=71"></script>
+<script src="accueil.js?v=80"></script>
+<script src="magic.js?v=90"></script>
+<script src="puppet.js?v=24"></script>
+<script src="scene.js?v=5"></script>
+<script src="trucks.js?v=5"></script>
+<script src="afi-lang-words.js?v=2"></script>
+<script src="afi-lang.js?v=2"></script>
+</body>
+</html>

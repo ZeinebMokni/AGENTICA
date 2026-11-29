@@ -1,0 +1,18 @@
+# secrets and passwords: never publish
+.env
+demo-accounts.private.txt
+create-admin.js
+login.html
+
+node_modules/
+
+# database dumps and backups
+*.sql
+*.bak
+
+# unused pictures and previews
+apercu_*.png
+dashboard_apercu*.png
+investor_preview.png
+background_*.png
+backgrounds/

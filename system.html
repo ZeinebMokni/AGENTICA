@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="guard.js" data-role="admin"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dalila - System administrator</title>
+<link rel="stylesheet" href="scene.css?v=20">
+<link rel="stylesheet" href="system.css?v=50">
+</head>
+<body>
+<svg class="leaves" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+
+<aside class="side">
+  <div class="badge"><img src="logo_afi.png" alt="AFI, Industrial Land Agency"></div>
+  <p class="role">Dalila · System administrator</p>
+  <nav id="menu" aria-label="Settings"></nav>
+  <a class="logout" href="accueil.html">Log out</a>
+</aside>
+
+<main>
+  <header class="title">
+    <div><h1 id="heading"></h1><p id="subheading"></p></div>
+    <span class="demo">Demonstration · nothing changes the real agent</span>
+    <button type="button" class="ghost" id="history">⟲ History</button>
+  </header>
+  <div id="view"></div>
+  <div class="savebar" id="savebar" hidden>
+    <span>You have unsaved changes.</span>
+    <button type="button" class="ghost" id="discard">Discard</button>
+    <button type="button" class="solid" id="save">Save changes</button>
+  </div>
+</main>
+
+<button type="button" class="gear" title="Scene settings" aria-label="Scene settings" aria-expanded="false">⚙️</button>
+<script src="versions.js?v=20"></script>
+<script src="db-client.js?v=80"></script>
+<script src="system.js?v=80"></script>
+<script src="scene.js?v=20"></script>
+<script src="trucks.js?v=20"></script>
+<script src="afi-lang-words.js?v=2"></script>
+<script src="afi-lang.js?v=2"></script>
+</body>
+</html>

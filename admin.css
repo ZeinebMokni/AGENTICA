@@ -1,0 +1,29 @@
+/* compact sidebar so that ten items fit */
+aside { overflow-y: auto; gap: 3px; }
+aside .nav { padding: 9px 12px; }
+@media (max-height: 900px) { aside .help { display: none; } .badge { width: 96px; } .logo { padding-bottom: 10px; } }
+.addrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.addrow input { flex: 1; }
+.act.chosen { background: #FFED00; color: #3b3500; }
+.win details { background: #ffffff12; border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; }
+.win summary { cursor: pointer; font-weight: 700; }
+.win .sheet { white-space: pre-wrap; line-height: 1.55; font-size: 14px; }
+.win a { color: #fff6a8; }
+.win h3 { font: 400 18px Georgia, serif; margin: 18px 0 4px; }
+.win td { white-space: normal; }
+
+/* knowledge and ontology */
+aside .nav { padding: 7px 12px; }
+.editor { display: flex; flex-direction: column; gap: 10px; }
+.editor label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.editor input { width: 100%; box-sizing: border-box; }
+.win select, .win textarea { font: 14px Arial, sans-serif; }
+.win select { background: #0b3556; color: #fff; border: 1px solid #ffffff40; border-radius: 20px; padding: 8px 12px; }
+.win details.off { opacity: .55; }
+.win .rows details { margin: 0; }
+.chip { display: inline-block; margin: 3px; padding: 3px 10px; border-radius: 12px; background: #04b4e338; font-size: 13px; }
+.relation { margin: 4px 0; }
+.win pre.sheet { overflow-x: auto; font: 12px/1.5 Consolas, monospace; }
+
+.concept { margin: 8px 0; } .concept.off > .chip, .chip.off { opacity: .45; text-decoration: line-through; }
+.concept .chip button { padding: 0 5px; margin-left: 2px; background: none; color: inherit; border: 0; cursor: pointer; }

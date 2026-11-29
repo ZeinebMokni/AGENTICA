@@ -1,0 +1,55 @@
+html, body { height: 100%; margin: 0; font-family: Arial, sans-serif; color: #fff; }
+body { min-height: 600px; overflow-x: hidden; }
+.leaves { position: fixed; inset: 0; width: 100%; height: 100%; }
+[hidden] { display: none !important; }
+
+.top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 28px; }
+.top img { height: 66px; background: #fff; border-radius: 16px; padding: 8px 10px; box-shadow: 0 8px 24px #0004; }
+.top nav { display: flex; gap: 10px; flex-wrap: wrap; }
+button.solid, button.ghost { border-radius: 30px; padding: 11px 20px; font: 700 14px Arial, sans-serif; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+button.solid { border: 0; background: #fff; color: #17598b; box-shadow: 0 8px 22px #0004; }
+button.ghost { border: 1px solid #ffffff80; background: #06233c99; color: #fff; backdrop-filter: blur(10px); }
+button.solid:hover, button.ghost:hover { transform: translateY(-3px); box-shadow: 0 0 22px #04b4e3aa; }
+button.big { padding: 15px 28px; font-size: 16px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #ffed00; outline-offset: 2px; }
+
+main { position: relative; z-index: 1; }
+.hero { width: min(560px, calc(100% - 56px)); margin: 4vh 0 0 max(28px, 5vw); padding: 30px 34px; border-radius: 30px; border: 1px solid #ffffff40;
+  background: linear-gradient(150deg, rgba(10,60,100,.78), rgba(6,35,62,.7)); backdrop-filter: blur(18px); box-shadow: 0 24px 60px #0005; animation: up .8s both; box-sizing: border-box; }
+.hero h1 { margin: 8px 0 12px; font: 400 clamp(30px, 3.6vw, 46px)/1.15 Georgia, serif; }
+.hero p { margin: 0 0 20px; font-size: 16px; line-height: 1.5; color: #d9eefa; }
+.hero p.eyebrow { margin: 0; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #fff6a8; }
+.hero div { display: flex; flex-wrap: wrap; gap: 10px; }
+.dalila { position: fixed; right: 12vw; bottom: 0; height: min(72vh, 640px); pointer-events: none; animation: up 1s .3s both; filter: drop-shadow(0 14px 18px #0006); }
+@media (max-width: 1000px) { .dalila { display: none; } }
+
+dialog { width: min(460px, 92vw); max-height: 90vh; padding: 26px 30px; border: 1px solid #bae2f555; border-radius: 28px; color: #fff; box-sizing: border-box;
+  background: linear-gradient(150deg, rgba(23,89,139,.95), rgba(8,45,75,.97)); box-shadow: 0 30px 90px #000a; }
+dialog[open] { animation: up .4s both; }
+dialog::backdrop { background: rgba(4,22,38,.5); backdrop-filter: blur(6px); }
+dialog h2 { margin: 0 0 14px; font: 400 27px Georgia, serif; }
+dialog .close { float: right; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #ffffff22; color: #fff; font-size: 20px; cursor: pointer; }
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+input { border: 1px solid #ffffff40; border-radius: 16px; padding: 11px 14px; background: #ffffff1c; color: #fff; font: 15px Arial, sans-serif; }
+.hint { margin: 0 0 6px; font-size: 13px; color: #bcdcef; }
+.error { margin: 0; min-height: 16px; font-size: 13px; color: #ffb39c; }
+.warning { margin: 16px 0 0; font-size: 12px; color: #fff6a8; }
+
+@keyframes up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero, .dalila, dialog[open] { animation: none; } }
+
+/* language choice */
+.langs { display: flex; gap: 2px; padding: 4px; border-radius: 30px; background: #06233c99; border: 1px solid #ffffff55; backdrop-filter: blur(10px); }
+.langs button { border: 0; border-radius: 22px; padding: 7px 12px; background: none; color: #fff; font: 700 13px Arial, sans-serif; cursor: pointer; }
+.langs button[aria-pressed="true"] { background: #fff; color: #17598b; }
+/* sky controls and lot legend stay hidden until the gear is pressed */
+.gear { position: fixed; z-index: 3; right: 16px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ffffff55; background: #06233ccc; font-size: 19px; cursor: pointer; transition: rotate .3s; }
+.gear:hover { rotate: 45deg; }
+.skybar { display: none !important; bottom: 68px !important; }
+.show-sky .skybar { display: flex !important; }
+
+/* visitors may enter without any account */
+a.visit { display: inline-block; padding: 15px 24px; border-radius: 30px; border: 1px solid #ffffff90; background: #06233c99; color: #fff; font: 700 15px Arial, sans-serif; text-decoration: none; transition: transform .2s; }
+a.visit:hover { transform: translateY(-3px); box-shadow: 0 0 22px #04b4e3aa; }
+a.visit:focus-visible { outline: 3px solid #ffed00; outline-offset: 2px; }

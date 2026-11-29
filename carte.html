@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dalila - Zones map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body,#map{height:100%;font-family:'Segoe UI',Arial,sans-serif}
+body{overflow:hidden;color:#fff}
+#map{background:#cfe3ee}
+.glass{background:linear-gradient(160deg,rgba(14,66,106,.94),rgba(6,35,62,.95));border:1px solid #ffffff2e;border-radius:22px;box-shadow:0 18px 44px #0005;backdrop-filter:blur(16px)}
+.line{height:4px;width:96px;border-radius:4px;background:linear-gradient(90deg,#0a6fa9,#04b4e3,#008d36,#ffed00,#e94e1b)}
+button,select,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffed00;outline-offset:2px}
+
+#bar{position:fixed;z-index:1000;top:14px;left:392px;right:14px;display:flex;gap:10px;align-items:center;padding:10px 14px}
+#bar h1{font:400 20px Georgia,serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:22px;padding:8px 14px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.btn:hover{background:#ffffff2a}
+.btn.solid{background:#fff;color:#17598b;border-color:#fff}
+.btn.hot{background:#e94e1b;border-color:#e94e1b}
+.btn[aria-pressed=true]{background:#04b4e3;border-color:#04b4e3}
+select,input[type=text],input[type=number],input[type=search]{background:#ffffff16;color:#fff;border:1px solid #ffffff40;border-radius:12px;padding:9px 11px;font-size:13px;width:100%;min-width:0}
+select option{color:#000}
+#lang{width:auto;background:#fff;color:#17598b;font-weight:700}
+
+#panel{position:fixed;z-index:1001;top:14px;bottom:14px;left:14px;width:364px;display:flex;flex-direction:column;padding:16px;gap:12px;overflow-y:auto}
+#panel>*{flex:none}
+#panel h2{font:400 19px Georgia,serif}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#bcdcef}
+.check{display:flex;align-items:center;gap:8px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:#bcdcef;line-height:1.5}
+.warn{font-size:12px;color:#fff6a8;line-height:1.5}
+.zone{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;color:#fff;background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:11px;transition:translate .2s,background .2s}
+.zone:hover{translate:0 -2px;background:#ffffff22}
+.zone i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:#04b4e3;font-size:12px}
+.zone.top i{background:#ffed00;color:#14395a}
+.zone b{display:block;font-size:14px}
+.zone small{display:block;font-size:12px;color:#bcdcef;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;border-radius:10px;padding:2px 8px;background:#008d3699}
+.chip.soft{background:#ffffff22}
+.big{font:400 28px Georgia,serif}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact{background:#ffffff12;border-radius:14px;padding:10px}
+.fact small{display:block;color:#bcdcef;font-size:11px}
+.fact b{font-size:15px}
+.lots{display:grid;gap:6px;max-height:210px;overflow-y:auto}
+.lot{display:flex;justify-content:space-between;gap:8px;text-align:start;background:#ffffff10;color:#fff;border:1px solid #ffffff22;border-radius:12px;padding:8px 10px;font-size:13px}
+.lot[aria-pressed=true]{background:#04b4e3;border-color:#04b4e3}
+.total{background:#fff;color:#17598b;border-radius:16px;padding:12px;font-size:13px}
+.total b{display:block;font-size:22px}
+
+.pin{width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;background:var(--c);border:3px solid #fff;box-shadow:0 4px 12px #0006;color:#fff;font:700 12px Arial;transition:transform .2s,opacity .2s}
+.pin:hover{transform:scale(1.2)}
+.pin.faded{opacity:.22;transform:scale(.7)}
+.pin.best{background:#ffed00;color:#14395a;animation:pulse 1.4s ease-out infinite}
+.pin.chosen{outline:4px solid #e94e1b;outline-offset:2px;opacity:1}
+.port{font-size:22px;filter:drop-shadow(0 2px 4px #0007)}
+.flow{stroke-dasharray:8 10;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffed00cc}100%{box-shadow:0 0 0 18px #ffed0000}}
+
+#legend{position:fixed;z-index:999;left:392px;bottom:22px;padding:10px 14px;font-size:12px;display:grid;gap:5px}
+#legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;background:var(--c)}
+#dalila{position:fixed;z-index:1002;right:14px;bottom:74px;width:min(420px,calc(100vw - 28px));height:min(620px,calc(100vh - 160px));border:0;border-radius:24px;box-shadow:0 18px 44px #0006;background:#0e426a}
+#talk{position:fixed;z-index:1003;right:14px;bottom:20px;padding:12px 20px;font-size:14px}
+dialog{width:min(760px,94vw);max-height:86vh;padding:22px;color:#fff;background:linear-gradient(150deg,#17598b,#082d4b);border:1px solid #ffffff40;border-radius:24px}
+dialog::backdrop{background:#04162688;backdrop-filter:blur(4px)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}
+th,td{text-align:start;padding:9px;border-bottom:1px solid #ffffff22}
+td.win{color:#ffed00;font-weight:700}
+
+[dir=rtl] #panel{left:auto;right:14px}
+[dir=rtl] #bar{left:14px;right:392px}
+[dir=rtl] #legend{left:auto;right:392px}
+[dir=rtl] #dalila,[dir=rtl] #talk{right:auto;left:14px}
+@media (max-width:820px){
+  #panel,[dir=rtl] #panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:48vh}
+  #bar,[dir=rtl] #bar{left:8px;right:8px;top:8px;flex-wrap:wrap}
+  #bar h1{width:100%}
+  #legend{display:none}
+  #talk,[dir=rtl] #talk{bottom:calc(48vh + 18px)}
+  #dalila,[dir=rtl] #dalila{bottom:8px;height:78vh;right:8px;left:8px;width:auto}
+}
+@media (max-width:820px){#dalila:not([hidden]) ~ #talk{bottom:calc(78vh + 14px)}}
+@media (prefers-reduced-motion:reduce){.flow,.pin.best{animation:none}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Map"></div>
+<aside id="panel" class="glass"></aside>
+<header id="bar" class="glass">
+  <a class="btn solid" id="back" href="visitor.html"></a>
+  <h1 id="title"></h1>
+  <button type="button" class="btn" id="mode" aria-pressed="false"></button>
+  <button type="button" class="btn" id="compare" hidden></button>
+  <select id="lang" aria-label="Language"></select>
+</header>
+<div id="legend" class="glass"></div>
+<iframe id="dalila" title="Dalila" src="visitor.html?embed=chat" allow="microphone" hidden></iframe>
+<button type="button" class="btn hot" id="talk">💬 Dalila</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="visitor-data.js"></script>
+<script src="dalila-lang.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+// text is always inserted as text, never as HTML
+function h(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(c => c !== null && c !== false && c !== ''));
+  return node;
+}
+const btn = (text, onclick, className = 'btn') => h('button', { type: 'button', textContent: text, onclick, className });
+const num = n => Math.round(n).toLocaleString('fr-FR');
+
+const WORDS = {
+  fr: ['← Retour', 'Zones industrielles de l’AFI', 'Trouver mon terrain', 'Gouvernorat', 'Indifférent', 'Superficie (m²)', 'Budget (DT)', 'Port à moins de (km)', 'Développement régional seulement', '✨ Dalila propose', 'Réinitialiser', 'zones correspondent', 'Aucune zone ne correspond. Contactez l’AFI : ', 'lot(s) libres', 'Prix à confirmer', 'Disponibilité et prix à confirmer avec l’AFI. Ceci ne vaut pas réservation.', '← Liste', 'Prix', 'Port (distance AFI)', 'Choisissez un lot pour estimer le prix du terrain', 'Terrain estimé', 'Comparer', 'Retirer', '💬 Demander à Dalila', 'Couleur : prix', 'Couleur : lots', 'Visite guidée', 'Pourquoi : ', 'gouvernorat demandé', 'superficie adaptée', 'dans le budget', 'près d’un port', 'Fermer', 'Lots', 'Plus petit lot', 'Zone de développement régional', 'Carte indisponible : vérifiez la connexion Internet.', 'non communiqué'],
+  en: ['← Back', 'AFI industrial zones', 'Find my land', 'Governorate', 'Any', 'Area (m²)', 'Budget (DT)', 'Port within (km)', 'Regional development only', '✨ Dalila suggests', 'Reset', 'zones match', 'No zone matches. Contact AFI: ', 'free lot(s)', 'Price to be confirmed', 'Availability and price must be confirmed with AFI. This is not a reservation.', '← List', 'Price', 'Port (AFI distance)', 'Choose a lot to estimate the land price', 'Estimated land', 'Compare', 'Remove', '💬 Ask Dalila', 'Colour: price', 'Colour: lots', 'Guided tour', 'Why: ', 'requested governorate', 'area fits', 'within budget', 'near a port', 'Close', 'Lots', 'Smallest lot', 'Regional development zone', 'Map unavailable: check the Internet connection.', 'not provided'],
+  ar: ['← رجوع', 'المناطق الصناعية للوكالة', 'ابحث عن أرضي', 'الولاية', 'غير محدد', 'المساحة (م²)', 'الميزانية (د)', 'ميناء على أقل من (كم)', 'التنمية الجهوية فقط', '✨ دليلة تقترح', 'من جديد', 'مناطق مطابقة', 'لا توجد منطقة. اتصل بالوكالة: ', 'مقاسم شاغرة', 'السعر يحتاج تأكيدا', 'التوفر والسعر يجب تأكيدهما لدى الوكالة. هذا لا يعتبر حجزا.', '← القائمة', 'السعر', 'الميناء (حسب الوكالة)', 'اختر مقسما لتقدير ثمن الأرض', 'ثمن الأرض التقديري', 'قارن', 'احذف', '💬 اسأل دليلة', 'اللون: السعر', 'اللون: المقاسم', 'جولة', 'السبب: ', 'الولاية المطلوبة', 'مساحة مناسبة', 'ضمن الميزانية', 'قرب ميناء', 'إغلاق', 'المقاسم', 'أصغر مقسم', 'منطقة تنمية جهوية', 'الخريطة غير متوفرة: تثبت من الإنترنت.', 'غير متوفر'],
+  tn: ['← ارجع', 'المناطق الصناعية متاع الوكالة', 'لوجلي على أرض', 'الولاية', 'موش مهم', 'المساحة (م²)', 'الميزانية (د)', 'ميناء على أقل من (كم)', 'التنمية الجهوية أكهو', '✨ دليلة تقترح', 'عاود', 'مناطق تواتي', 'ما لقيناش. كلم الوكالة: ', 'مقاسم فارغة', 'السوم يلزم يتأكد', 'التوفر والسوم يلزم يتأكدو عند الوكالة. هذا موش حجز.', '← القائمة', 'السوم', 'الميناء', 'اختار مقسم باش تعرف سوم الأرض', 'سوم الأرض تقريبا', 'قارن', 'نحي', '💬 اسأل دليلة', 'اللون: السوم', 'اللون: المقاسم', 'دورة', 'علاش: ', 'الولاية اللي طلبتها', 'المساحة تواتي', 'في الميزانية', 'قريب من ميناء', 'سكر', 'المقاسم', 'أصغر مقسم', 'منطقة تنمية جهوية', 'الخريطة ما تخدمش: ثبت في الانترنت.', 'موش متوفر'],
+  de: ['← Zurück', 'Industriezonen der AFI', 'Mein Grundstück finden', 'Gouvernorat', 'Egal', 'Fläche (m²)', 'Budget (DT)', 'Hafen innerhalb (km)', 'Nur regionale Entwicklung', '✨ Dalila schlägt vor', 'Zurücksetzen', 'passende Zonen', 'Keine Zone passt. Kontakt AFI: ', 'freie Lose', 'Preis zu bestätigen', 'Verfügbarkeit und Preis mit der AFI bestätigen. Keine Reservierung.', '← Liste', 'Preis', 'Hafen (AFI-Entfernung)', 'Los wählen, um den Preis zu schätzen', 'Geschätzter Bodenpreis', 'Vergleichen', 'Entfernen', '💬 Dalila fragen', 'Farbe: Preis', 'Farbe: Lose', 'Rundflug', 'Warum: ', 'gewünschtes Gouvernorat', 'Fläche passt', 'im Budget', 'hafennah', 'Schließen', 'Lose', 'Kleinstes Los', 'Regionales Entwicklungsgebiet', 'Karte nicht verfügbar: Internet prüfen.', 'keine Angabe'],
+  tr: ['← Geri', 'AFI sanayi bölgeleri', 'Arsamı bul', 'İl', 'Fark etmez', 'Alan (m²)', 'Bütçe (DT)', 'Liman mesafesi (km)', 'Yalnız bölgesel kalkınma', '✨ Dalila öneriyor', 'Sıfırla', 'uygun bölge', 'Uygun bölge yok. AFI: ', 'boş parsel', 'Fiyat teyit edilmeli', 'Uygunluk ve fiyat AFI ile teyit edilmeli. Rezervasyon değildir.', '← Liste', 'Fiyat', 'Liman (AFI mesafesi)', 'Fiyat tahmini için parsel seçin', 'Tahmini arsa bedeli', 'Karşılaştır', 'Kaldır', '💬 Dalila’ya sor', 'Renk: fiyat', 'Renk: parsel', 'Tur', 'Neden: ', 'istenen il', 'alan uygun', 'bütçe içinde', 'limana yakın', 'Kapat', 'Parseller', 'En küçük parsel', 'Bölgesel kalkınma alanı', 'Harita yok: internet bağlantısını kontrol edin.', 'belirtilmemiş'],
+};
+WORDS.dz = WORDS.ly = WORDS.tn;
+const KEYS = 'back title find region any area budget port dev suggest reset match none free noprice warning list price portk pick estimate compare remove ask byprice bylots tour why rRegion rArea rBudget rPort close lots smallest devzone nomap unknown'.split(' ');
+let lang = 'fr';
+try { const kept = localStorage.getItem('dalila-chat-lang') || localStorage.getItem('dalila-lang'); if (WORDS[kept]) lang = kept; } catch (e) {}
+const t = key => WORDS[lang][KEYS.indexOf(key)];
+const AFI = '+216 71 124 260 · www.afi.nat.tn';
+
+// approximate position of each port, only used to draw the link; the distance shown comes from AFI's data
+const PORTS = { 'La Goulette': [36.818, 10.305], Sousse: [35.827, 10.642], Sfax: [34.733, 10.767], Bizerte: [37.266, 9.874], Gabes: [33.893, 10.116], Zarzis: [33.503, 11.115] };
+
+let role = '';
+try { role = sessionStorage.getItem('dalila-role') || ''; } catch (e) {}
+$('back').href = { agent: 'index.html', promoter: 'investor.html', admin: 'system.html' }[role] || 'visitor.html';
+$('talk').onclick = () => $('dalila').hidden = !$('dalila').hidden;
+
+let zones = [], map = null, layer = null, link = null, shown = [], best = [], chosen = null, chosenLot = null, byLots = false, tourTimer = null;
+let filter = { region: '', area: '', budget: '', port: '', dev: false };
+const compared = [];
+
+// ---------- data: the database through server.js, or the example file when the server is off ----------
+async function load() {
+  try {
+    const get = async path => { const r = await fetch('http://localhost:3000/api/' + path); if (!r.ok) throw 0; return r.json(); };
+    const [list, lots] = await Promise.all([get('zones'), get('lots')]);
+    return list.filter(z => z.lat && z.lng).map(z => ({ name: z.name, region: z.region, lat: +z.lat, lng: +z.lng, price: z.price ? +z.price : null,
+      port: z.port || '', km: z.port_km === null ? null : +z.port_km, dev: Boolean(z.is_dev),
+      lots: lots.filter(l => l.zone_id === z.id).map(l => ({ ref: l.lot_ref, area: +l.surface_m2 })).sort((a, b) => a.area - b.area) }));
+  } catch (e) {
+    // the example file has no coordinates, so only the server can place the zones
+    return [];
+  }
+}
+
+// ---------- search with visible rules (no hidden scoring) ----------
+function evaluate(z) {
+  const area = +filter.area, budget = +filter.budget, port = +filter.port;
+  const fitting = area ? z.lots.filter(l => l.area >= area * .9 && l.area <= area * 1.5).sort((a, b) => Math.abs(a.area - area) - Math.abs(b.area - area)) : z.lots;
+  const lot = fitting[0];
+  const total = lot && z.price ? lot.area * z.price : null;
+  const ok = (!filter.region || z.region === filter.region) && (!area || fitting.length > 0) && (!budget || (total !== null && total <= budget))
+    && (!port || (z.km !== null && z.km <= port)) && (!filter.dev || z.dev);
+  const why = [filter.region && t('rRegion'), area && lot && t('rArea'), budget && total !== null && total <= budget && t('rBudget'), port && t('rPort'), z.dev && t('devzone')].filter(Boolean);
+  return { z, ok, lot: area ? lot : null, total: area ? total : null, why, count: fitting.length };
+}
+function results() {
+  return zones.map(evaluate).filter(r => r.ok).sort((a, b) => (b.count > 0) - (a.count > 0)
+    || (a.total ?? a.z.price ?? 1e12) - (b.total ?? b.z.price ?? 1e12) || (a.z.km ?? 999) - (b.z.km ?? 999));
+}
+
+// ---------- markers ----------
+const colour = z => byLots ? (z.lots.length > 20 ? '#006b29' : z.lots.length > 5 ? '#008d36' : z.lots.length ? '#7bb661' : '#8a97a3')
+  : z.price === null ? '#8a97a3' : z.price <= 40 ? '#008d36' : z.price <= 80 ? '#0a6fa9' : '#e94e1b';
+function drawMarkers() {
+  if (!map) return;
+  layer.clearLayers();
+  const ok = new Set(shown.map(r => r.z));
+  zones.forEach(z => {
+    const rank = best.indexOf(z);
+    const size = Math.round(22 + Math.min(16, Math.sqrt(z.lots.length) * 2));
+    const pin = h('div', { className: ['pin', !ok.has(z) && 'faded', rank >= 0 && 'best', chosen === z && 'chosen'].filter(Boolean).join(' ') },
+      rank >= 0 ? String(rank + 1) : z.lots.length ? String(z.lots.length) : '');
+    pin.style.setProperty('--s', size + 'px');
+    pin.style.setProperty('--c', colour(z));
+    L.marker([z.lat, z.lng], { icon: L.divIcon({ html: pin, className: '', iconSize: [size, size] }), title: z.name, zIndexOffset: rank >= 0 ? 1000 : 0 })
+      .bindTooltip(h('span', { textContent: z.name }), { direction: 'top', offset: [0, -size / 2] })
+      .on('click', () => open(z)).addTo(layer);
+  });
+  $('legend').replaceChildren(...(byLots ? [['#006b29', '> 20'], ['#008d36', '6 – 20'], ['#7bb661', '1 – 5'], ['#8a97a3', '0']]
+    : [['#008d36', '≤ 40 DT/m²'], ['#0a6fa9', '41 – 80 DT/m²'], ['#e94e1b', '> 80 DT/m²'], ['#8a97a3', t('noprice')]])
+    .map(([c, text]) => { const s = h('span', { textContent: text }); s.style.setProperty('--c', c); return s; }));
+}
+function drawPort(z) {
+  link?.remove();
+  link = null;
+  const port = z && PORTS[z.port];
+  if (!map || !port) return;
+  link = L.layerGroup([
+    L.polyline([[z.lat, z.lng], port], { color: '#e94e1b', weight: 4, className: 'flow' }),
+    L.marker(port, { icon: L.divIcon({ html: h('div', { className: 'port', textContent: '⚓' }), className: '', iconSize: [24, 24] }) })
+      .bindTooltip(h('span', { textContent: `${z.port}${z.km === null ? '' : ' · ' + z.km + ' km'}` }), { permanent: true }),
+  ]).addTo(map);
+}
+const fly = (z, zoom = 11) => map?.flyTo([z.lat, z.lng], zoom, { duration: 1 });
+
+// ---------- left panel ----------
+function open(z) {
+  clearInterval(tourTimer);
+  chosen = z;
+  chosenLot = evaluate(z).lot || null;
+  render();
+  drawPort(z);
+  const port = PORTS[z.port];
+  if (map && port) map.flyToBounds([[z.lat, z.lng], port], { paddingTopLeft: innerWidth > 820 ? [420, 90] : [30, 90], paddingBottomRight: [40, innerWidth > 820 ? 40 : innerHeight / 2], maxZoom: 11, duration: 1 });
+  else fly(z);
+}
+function suggest() {
+  clearInterval(tourTimer);
+  shown = results();
+  best = shown.filter(r => r.count > 0).slice(0, 3).map(r => r.z);
+  chosen = null;
+  drawPort(null);
+  render();
+  if (map && shown.length) map.flyToBounds((best.length ? best : shown.map(r => r.z)).map(z => [z.lat, z.lng]),
+    { paddingTopLeft: innerWidth > 820 ? [420, 90] : [30, 90], paddingBottomRight: [40, 60], maxZoom: 10 });
+}
+function tour() {
+  clearInterval(tourTimer);
+  let i = 0;
+  const next = () => { if (i >= best.length) return clearInterval(tourTimer); drawPort(best[i]); fly(best[i], 12); i += 1; };
+  next();
+  tourTimer = setInterval(next, 3200);
+}
+function searchForm() {
+  const select = h('select', {}, h('option', { value: '', textContent: t('any') }),
+    ...[...new Set(zones.map(z => z.region))].sort().map(r => h('option', { value: r, textContent: r })));
+  select.value = filter.region;
+  const number = key => h('input', { type: 'number', min: 0, value: filter[key] });
+  const area = number('area'), budget = number('budget'), port = number('port');
+  const dev = h('input', { type: 'checkbox', checked: filter.dev });
+  const form = h('form', {}, h('div', { className: 'fields' }, h('label', {}, t('region'), select), h('label', {}, t('area'), area),
+    h('label', {}, t('budget'), budget), h('label', {}, t('port'), port)), h('label', { className: 'check' }, dev, t('dev')),
+    h('div', { className: 'row' }, h('button', { className: 'btn hot', textContent: t('suggest') }),
+      btn(t('reset'), () => { filter = { region: '', area: '', budget: '', port: '', dev: false }; best = []; shown = results(); drawPort(null); render(); map?.flyToBounds(zones.map(z => [z.lat, z.lng])); })));
+  form.style.display = 'grid';
+  form.style.gap = '10px';
+  form.onsubmit = event => {
+    event.preventDefault();
+    filter = { region: select.value, area: area.value, budget: budget.value, port: port.value, dev: dev.checked };
+    suggest();
+  };
+  return form;
+}
+function list() {
+  const items = shown.map(r => {
+    const rank = best.indexOf(r.z);
+    return h('button', { type: 'button', className: 'zone' + (rank >= 0 ? ' top' : ''), onclick: () => open(r.z) },
+      h('i', { textContent: rank >= 0 ? rank + 1 : r.z.lots.length }),
+      h('span', {}, h('b', { textContent: r.z.name, dir: 'auto' }),
+        h('small', { textContent: `${r.z.region} · ${r.z.price === null ? t('noprice') : r.z.price + ' DT/m²'} · ${r.count} ${t('free')}` }),
+        r.total ? h('small', { textContent: `${t('estimate')} : ${num(r.total)} DT (${num(r.lot.area)} m²)` }) : null,
+        rank >= 0 && r.why.length ? h('span', { className: 'chips' }, h('small', { textContent: t('why') }), ...r.why.map(w => h('span', { className: 'chip', textContent: w }))) : null));
+  });
+  return [h('div', { className: 'line' }), h('h2', { textContent: t('find') }), searchForm(),
+    h('p', { className: 'hint', textContent: shown.length ? `${shown.length} ${t('match')}` : t('none') + AFI }),
+    best.length > 1 ? btn('▶ ' + t('tour'), tour) : null, ...items, h('p', { className: 'warn', textContent: t('warning') })];
+}
+function detail(z) {
+  const fact = (label, value) => h('div', { className: 'fact' }, h('small', { textContent: label }), h('b', { textContent: value }));
+  const total = h('div', { className: 'total' });
+  const showTotal = () => total.replaceChildren(...(chosenLot && z.price
+    ? [t('estimate'), h('b', { textContent: num(chosenLot.area * z.price) + ' DT' }), `Lot ${chosenLot.ref} · ${num(chosenLot.area)} m² × ${z.price} DT/m²`]
+    : [chosenLot ? t('noprice') : t('pick')]));
+  const lots = z.lots.map(l => {
+    const b = h('button', { type: 'button', className: 'lot' }, h('span', { textContent: 'Lot ' + l.ref }), h('b', { textContent: num(l.area) + ' m²' }));
+    b.setAttribute('aria-pressed', Boolean(chosenLot && chosenLot.ref === l.ref && chosenLot.area === l.area));
+    b.onclick = () => { chosenLot = l; lots.forEach(x => x.setAttribute('aria-pressed', x === b)); showTotal(); };
+    return b;
+  });
+  showTotal();
+  const inCompare = compared.includes(z);
+  return [btn(t('list'), () => { chosen = null; drawPort(null); render(); }), h('div', { className: 'line' }),
+    h('h2', { textContent: z.name, dir: 'auto' }), h('p', { className: 'hint', textContent: z.region }),
+    z.dev ? h('span', { className: 'chip', textContent: t('devzone') }) : null,
+    h('div', { className: 'facts' }, fact(t('price'), z.price === null ? t('noprice') : z.price + ' DT/m²'), fact(t('lots'), `${z.lots.length} ${t('free')}`),
+      fact(t('portk'), z.port ? `${z.port}${z.km === null ? '' : ' · ' + z.km + ' km'}` : t('unknown')),
+      fact(t('smallest'), z.lots.length ? num(z.lots[0].area) + ' m²' : '—')),
+    total, h('div', { className: 'lots' }, ...lots),
+    h('div', { className: 'row' }, btn(t('ask'), () => askDalila(z.name), 'btn hot'),
+      btn(inCompare ? t('remove') : '⚖️ ' + t('compare'), () => {
+        if (inCompare) compared.splice(compared.indexOf(z), 1); else { compared.push(z); if (compared.length > 3) compared.shift(); }
+        render();
+      })),
+    h('p', { className: 'warn', textContent: t('warning') })];
+}
+function showCompare() {
+  const rows = [[t('region'), z => z.region], [t('price'), z => z.price === null ? '—' : z.price + ' DT/m²', z => z.price, -1],
+    [t('lots'), z => String(z.lots.length), z => z.lots.length, 1], [t('smallest'), z => z.lots.length ? num(z.lots[0].area) + ' m²' : '—'],
+    [t('portk'), z => z.port ? `${z.port} · ${z.km ?? '—'} km` : '—', z => z.km, -1], [t('devzone'), z => z.dev ? '✓' : '—']];
+  const box = h('dialog', { dir: isRtl(lang) ? 'rtl' : 'ltr' });
+  box.append(h('h2', { textContent: t('compare') }), h('table', {}, h('tr', {}, h('th'), ...compared.map(z => h('th', { textContent: z.name }))),
+    ...rows.map(([label, text, value, way]) => {
+      const values = value ? compared.map(value).filter(v => v !== null) : [];
+      const top = values.length > 1 ? (way > 0 ? Math.max(...values) : Math.min(...values)) : null;
+      return h('tr', {}, h('th', { textContent: label }), ...compared.map(z => h('td', { textContent: text(z), className: value && value(z) === top ? 'win' : '' })));
+    })), h('p', { className: 'warn', textContent: t('warning') }), btn(t('close'), () => box.close(), 'btn solid'));
+  box.onclose = () => box.remove();
+  document.body.append(box);
+  box.showModal();
+}
+// puts the question in Dalila's window; the person sends it
+function askDalila(name) {
+  $('dalila').hidden = false;
+  const fill = () => {
+    const input = $('dalila').contentDocument?.querySelector('.chat input');
+    if (input) { input.value = name; input.focus(); }
+  };
+  setTimeout(fill, 50);
+}
+window.focusZone = name => { const z = zones.find(x => x.name === name); if (z) open(z); };
+// Dalila can highlight zones on the map
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.data?.type !== 'highlight-zones' || !Array.isArray(event.data.names)) return;
+  best = zones.filter(z => event.data.names.includes(z.name)).slice(0, 3);
+  render();
+});
+
+function render() {
+  const rtl = isRtl(lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+  $('back').textContent = t('back');
+  $('title').textContent = `${zones.length || ''} ${t('title')}`;
+  $('mode').textContent = byLots ? t('bylots') : t('byprice');
+  $('compare').hidden = !compared.length;
+  $('compare').textContent = `⚖️ ${t('compare')} (${compared.length})`;
+  const top = $('panel').scrollTop;
+  $('panel').replaceChildren(...(chosen ? detail(chosen) : list()).filter(Boolean));
+  $('panel').scrollTop = chosen ? 0 : top;
+  drawMarkers();
+}
+$('mode').onclick = () => { byLots = !byLots; $('mode').setAttribute('aria-pressed', byLots); render(); };
+$('compare').onclick = showCompare;
+$('lang').append(...Object.entries(LANG_NAMES).map(([value, textContent]) => h('option', { value, textContent })));
+$('lang').value = lang;
+$('lang').onchange = () => {
+  lang = $('lang').value;
+  try { localStorage.setItem('dalila-chat-lang', lang); } catch (e) {}
+  $('dalila').src = 'visitor.html?embed=chat';
+  render();
+};
+
+load().then(data => {
+  zones = data;
+  if (window.L && zones.length) {
+    map = L.map('map', { zoomControl: false }).fitBounds(zones.map(z => [z.lat, z.lng]), { paddingTopLeft: innerWidth > 820 ? [390, 80] : [20, 90], paddingBottomRight: [20, innerWidth > 820 ? 20 : innerHeight / 2] });
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    map.zoomControl = null;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    document.querySelector('.leaflet-top.leaflet-right').style.marginTop = '80px';
+    layer = L.layerGroup().addTo(map);
+  }
+  shown = results();
+  render();
+  if (!map) $('panel').append(h('p', { className: 'warn', textContent: window.L ? 'Server off: run “node server.js”.' : t('nomap') }));
+  window.focusZone(new URLSearchParams(location.search).get('zone'));
+});
+</script>
+<script src="afi-lang-words.js?v=2"></script>
+<script src="afi-lang.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="guard.js" data-role="agent"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFI - Marchés publics</title>
+<link rel="stylesheet" href="investor-scene.css?v=43">
+<link rel="stylesheet" href="marches-scene.css?v=1">
+<link rel="stylesheet" href="marches.css?v=10">
+<link rel="stylesheet" href="marches-guide.css?v=6">
+</head>
+<body>
+<aside class="side glass">
+  <div class="logo"><img src="logo_afi.png" alt="AFI"></div>
+  <p class="role" data-t="space"></p>
+  <div class="line"></div>
+  <nav id="menu"></nav>
+  <div class="foot">
+    <a href="index.html" data-t="back"></a>
+    <a href="accueil.html" data-t="logout"></a>
+  </div>
+</aside>
+<main>
+  <header class="glass">
+    <div><h1 id="heading"></h1><p id="who"></p></div>
+    <span class="badge" id="status" role="status"></span>
+    <div class="langs" role="group" aria-label="Langue / اللغة">
+      <button type="button" data-lang="fr" lang="fr">FR</button>
+      <button type="button" data-lang="ar" lang="ar">العربية</button>
+    </div>
+  </header>
+  <section class="board" id="dashboard"></section>
+  <section class="glass list" id="tenders" hidden></section>
+  <section class="glass list" id="alerts-page" hidden></section>
+  <section class="glass list" id="penalties" hidden></section>
+  <section class="glass list" id="history" hidden></section>
+  <section class="glass list" id="rights" hidden></section>
+  <section class="glass list" id="contracts" hidden></section>
+  <section class="glass list" id="article50" hidden></section>
+  <p class="note" data-t="note"></p>
+</main>
+<script src="db-client.js"></script>
+<script src="marches-tenders.js?v=9"></script>
+<script src="marches-alerts.js?v=9"></script>
+<script src="marches-dashboard.js?v=10"></script>
+<script src="marches-admin.js?v=9"></script>
+<script src="marches-contracts.js?v=9"></script>
+<script src="marches.js?v=10"></script>
+<script src="marches-scene.js?v=2"></script>
+<script src="marches-guide.js?v=7"></script>
+<script src="afi-lang-words.js?v=2"></script>
+<script src="afi-lang.js?v=2"></script>
+</body>
+</html>
